@@ -20,7 +20,8 @@ button:disabled{opacity:.5}
 <p><select id="brand" aria-label="Марка"><option>LG</option><option>Samsung</option><option>Bosch</option><option>Indesit</option><option>Другая марка</option></select></p>
 <div id="list"></div>
 <div class="total" id="total" aria-live="polite"></div>
-<button id="send" disabled>Отправить заявку</button>
+<button id="wa" disabled style="background:#0f7a3d;margin-bottom:10px">Отправить в WhatsApp</button>
+<button id="send" disabled>Отправить в Telegram</button>
 <p>Цена за работу, без запчастей. Выезд и диагностика бесплатны при ремонте, при отказе от ремонта 5 000 ₸. Точную стоимость мастер назовёт после диагностики.</p>
 </main>
 <script>
@@ -43,12 +44,17 @@ const price = () => `от ${fmt(picked().reduce((s,x)=>s+x[1],0))} ₸`;
 function update(){
   const any = picked().length > 0;
   $("total").textContent = any ? price() : "Отметьте неисправность";
-  $("send").disabled = !any;
+  $("send").disabled = $("wa").disabled = !any;
 }
 $("list").onchange = update; update();
+const message = () => `Здравствуйте! Нужен ремонт стиральной машины.\nМарка: ${$("brand").value}\nПроблема: ${picked().map(x=>x[0]).join(", ")}\nОриентировочно: ${price()}`;
+$("wa").onclick = () => {
+  const url = `https://wa.me/77771746144?text=${encodeURIComponent(message())}`;
+  const tg = window.Telegram?.WebApp;
+  if (tg?.initData) tg.openLink(url); else location.href = url;
+};
 $("send").onclick = () => {
-  const text = `Здравствуйте! Нужен ремонт стиральной машины.\nМарка: ${$("brand").value}\nПроблема: ${picked().map(x=>x[0]).join(", ")}\nОриентировочно: ${price()}`;
-  const url = `https://t.me/${MASTER}?text=${encodeURIComponent(text)}`;
+  const url = `https://t.me/${MASTER}?text=${encodeURIComponent(message())}`;
   const tg = window.Telegram?.WebApp;
   if (tg?.initData) tg.openTelegramLink(url); else window.open(url,"_blank");
 };
